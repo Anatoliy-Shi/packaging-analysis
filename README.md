@@ -2,7 +2,7 @@
 
 Аналитический дашборд для производственной отчётности упаковочного цеха.
 
-<img src="docs/dashboard.png" alt="alt" width="400">
+<img src="docs/dashboard.png" alt="alt" width="350" height='240'>
 <img src="docs/powerbi%20-%203%20shift.png" alt="alt" width="400">
 <img src="docs/powerbi%20-%20all%20shifts.png" alt="alt" width="400">
 ---
