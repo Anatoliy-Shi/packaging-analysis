@@ -1,128 +1,128 @@
-"""Генератор синтетического analytics.json для публичного демо.
+"""Агрегация data/raw_data.json -> analytics.json для React-фронта.
 
-Все данные ВЫДУМАННЫЕ. Структура JSON совпадает с реальной,
-поэтому фронт работает без изменений.
+Источник — data/raw_data.json (сырые строки, синтетика или реальные).
+Структура JSON совпадает с той, что ждёт React.
 
 Запуск:
-    python scripts/make_demo_data.py
+    python backend/scripts/make_demo_data.py
 """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # backend/
 
 import json
-import random
 from datetime import datetime
-from pathlib import Path
 
+import pandas as pd
+import config
 
-# Детерминированный seed — при каждом запуске одинаковые данные
-random.seed(42)
-
-# Пути
-ROOT = Path(__file__).parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
+RAW_JSON = ROOT / "data" / "raw_data.json"
 OUTPUTS = [
     ROOT / "frontend" / "public" / "data" / "analytics.json",
     ROOT / "frontend" / "dist" / "data" / "analytics.json",
 ]
 
-
-# ─── ПАРАМЕТРЫ ДЕМО (специально НЕ совпадают с реальностью) ─────────
-DEMO_YEAR = 2024
-DEMO_MONTHS = ["Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен"]
-SHIFT_COUNT = 5
-LINE_COUNT = 5
-TOTAL_SCALE = 0.25
+MONTHS_RU = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн",
+             "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"]
 
 
-SHIFT_PROFILES = {
-    1: {"tons": (30, 60), "hours": (3, 8)},
-    2: {"tons": (25, 55), "hours": (12, 25)},   # проблемная
-    3: {"tons": (40, 75), "hours": (2, 6)},     # лучшая
-    4: {"tons": (30, 65), "hours": (4, 10)},
-    5: {"tons": (20, 50), "hours": (6, 14)},    # пятая — нетипичная
-}
+def load_raw_df() -> pd.DataFrame:
+    """Читает сырые строки из data/raw_data.json."""
+    if not RAW_JSON.exists():
+        raise FileNotFoundError(
+            f"{RAW_JSON} не найден. Сначала запусти "
+            f"`python backend/scripts/make_synthetic_df.py`."
+        )
+    with open(RAW_JSON, encoding="utf-8") as f:
+        records = json.load(f)
+    df = pd.DataFrame(records)
+    df["Дата"] = pd.to_datetime(df["Дата"], errors="coerce")
+    df = df[df["Дата"].notna()].copy()
+    df["УПАКОВАНО_КГ"] = pd.to_numeric(df["УПАКОВАНО_КГ"], errors="coerce")
+    df["Простой_минуты"] = pd.to_numeric(df["Простой_минуты"], errors="coerce")
+    return df
 
 
-def generate_month(month_idx: int, month_name: str):
-    shifts = []
-    for shift_num in range(1, SHIFT_COUNT + 1):
-        profile = SHIFT_PROFILES[shift_num]
-        s_tons = round(random.uniform(*profile["tons"]) * TOTAL_SCALE * 4, 1)
-        s_hours = round(random.uniform(*profile["hours"]) * TOTAL_SCALE * 4, 1)
-        shifts.append({"shift": shift_num, "tons": s_tons, "hours": s_hours})
+def build_payload(df: pd.DataFrame) -> dict:
+    """Агрегирует DataFrame в структуру, которую ждёт React."""
+    df = df.copy()
+    df["Год"] = df["Дата"].dt.year
+    df["Месяц"] = df["Дата"].dt.month
+    df["_tons"] = df["УПАКОВАНО_КГ"] / 1000
+    df["_hours"] = df["Простой_минуты"] / 60
 
-    total_tons = round(sum(s["tons"] for s in shifts), 1)
-    total_hours = round(sum(s["hours"] for s in shifts), 1)
-
-    by_month = {
-        "year": DEMO_YEAR,
-        "month": month_idx + 3,
-        "label": f"{month_name} {DEMO_YEAR}",
-        "tons": total_tons,
-        "hours": total_hours,
-    }
-    by_month_shift = {
-        "year": DEMO_YEAR,
-        "month": month_idx + 3,
-        "label": f"{month_name} {DEMO_YEAR}",
-        "shifts": shifts,
-    }
-    return by_month, by_month_shift
-
-
-def build_payload() -> dict:
+    # --- by_month ---
     by_month = []
-    by_month_shift = []
-    for i, name in enumerate(DEMO_MONTHS):
-        m, ms = generate_month(i, name)
-        by_month.append(m)
-        by_month_shift.append(ms)
+    for (year, month), g in df.groupby(["Год", "Месяц"], sort=True):
+        by_month.append({
+            "year": int(year),
+            "month": int(month),
+            "label": f"{MONTHS_RU[int(month) - 1]} {int(year)}",
+            "tons": round(g["_tons"].sum(), 1),
+            "hours": round(g["_hours"].sum(), 1),
+        })
 
-    volume_by_shift = [
-        {
-            "shift": s,
-            "tons": round(sum(
-                sh["tons"] for m in by_month_shift
-                for sh in m["shifts"] if sh["shift"] == s
-            ), 1),
-        }
-        for s in range(1, SHIFT_COUNT + 1)
-    ]
-    downtime_by_shift = [
-        {
-            "shift": s,
-            "hours": round(sum(
-                sh["hours"] for m in by_month_shift
-                for sh in m["shifts"] if sh["shift"] == s
-            ), 1),
-        }
-        for s in range(1, SHIFT_COUNT + 1)
-    ]
+    # --- by_month_shift ---
+    by_month_shift = []
+    for (year, month), g in df.groupby(["Год", "Месяц"], sort=True):
+        shifts = []
+        for shift_num in range(1, config.SHIFT_COUNT + 1):
+            sg = g[g["Смена_номер"] == shift_num]
+            if sg.empty:
+                continue
+            shifts.append({
+                "shift": int(shift_num),
+                "tons": round(sg["_tons"].sum(), 1),
+                "hours": round(sg["_hours"].sum(), 1),
+            })
+        by_month_shift.append({
+            "year": int(year),
+            "month": int(month),
+            "label": f"{MONTHS_RU[int(month) - 1]} {int(year)}",
+            "shifts": shifts,
+        })
+
+    # --- volume_by_shift / downtime_by_shift / combined_by_shift ---
+    volume_by_shift = []
+    downtime_by_shift = []
+    for shift_num in range(1, config.SHIFT_COUNT + 1):
+        sg = df[df["Смена_номер"] == shift_num]
+        volume_by_shift.append({
+            "shift": int(shift_num),
+            "tons": round(sg["_tons"].sum(), 1),
+        })
+        downtime_by_shift.append({
+            "shift": int(shift_num),
+            "hours": round(sg["_hours"].sum(), 1),
+        })
     combined_by_shift = [
         {
             "shift": s,
             "tons": volume_by_shift[s - 1]["tons"],
             "hours": downtime_by_shift[s - 1]["hours"],
         }
-        for s in range(1, SHIFT_COUNT + 1)
+        for s in range(1, config.SHIFT_COUNT + 1)
     ]
 
-    total_tons = round(sum(m["tons"] for m in by_month), 1)
-    total_hours = round(sum(m["hours"] for m in by_month), 1)
+    total_tons = round(df["_tons"].sum(), 1)
+    total_hours = round(df["_hours"].sum(), 1)
 
     return {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "period": {
-            "from": f"{DEMO_YEAR}-03-01",
-            "to": f"{DEMO_YEAR}-09-30",
-            "days": 214,
+            "from": df["Дата"].min().strftime("%Y-%m-%d"),
+            "to": df["Дата"].max().strftime("%Y-%m-%d"),
+            "days": (df["Дата"].max() - df["Дата"].min()).days + 1,
         },
         "summary": {
             "total_kg": round(total_tons * 1000, 0),
             "total_tons": total_tons,
             "total_downtime_minutes": round(total_hours * 60, 0),
             "total_downtime_hours": total_hours,
-            "shift_count": SHIFT_COUNT,
-            "line_count": LINE_COUNT,
-            "row_count": random.randint(800, 1500),
+            "shift_count": int(df["Смена_номер"].nunique()),
+            "line_count": int(df["Линия"].nunique()),
+            "row_count": int(len(df)),
         },
         "volume_by_shift": volume_by_shift,
         "downtime_by_shift": downtime_by_shift,
@@ -134,8 +134,9 @@ def build_payload() -> dict:
     }
 
 
-def main():
-    payload = build_payload()
+def main() -> None:
+    df = load_raw_df()
+    payload = build_payload(df)
     text = json.dumps(payload, ensure_ascii=False, indent=2)
 
     for path in OUTPUTS:
@@ -143,12 +144,10 @@ def main():
         path.write_text(text, encoding="utf-8")
         print(f"✅ {path.relative_to(ROOT)}")
 
-    print("\n🎉 Синтетический датасет готов")
-    print(f"   Период: {DEMO_YEAR}-03 → {DEMO_YEAR}-09 ({len(DEMO_MONTHS)} мес.)")
-    print(f"   Смен: {SHIFT_COUNT}, линий: {LINE_COUNT}")
+    print(f"\n🎉 Готово: {len(df)} строк → analytics.json")
+    print(f"   Период: {payload['period']['from']} → {payload['period']['to']}")
     print(f"   Всего: {payload['summary']['total_tons']} т")
     print(f"   Простой: {payload['summary']['total_downtime_hours']} ч")
-    print("\n⚠️  Это ДЕМО. Реальные данные не использовались.")
 
 
 if __name__ == "__main__":

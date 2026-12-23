@@ -1,0 +1,20 @@
+# Excel (реальные данные)
+*.xlsm
+*.xlsx
+*.xls
+
+# IDE
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Секреты
+backend/local_config.py
+local_config.py
+.env
+
+# OS
+.DS_Store
+Thumbs.db

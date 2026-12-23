@@ -1,20 +1,23 @@
 # 📦 Packaging Analysis
 
-Аналитический дашборд для производственной отчётности упаковочного цеха.
+Аналитический дашборд для производственной отчётности упаковочного цеха: от «грязного» Excel-отчёта до интерактивного BI-дашборда.
 
-![Дашборд](docs/dashboard.png)
+![React Dashboard](docs/dashboard.png)
 
 ---
 
-## 🎯 О проекте
+## 🎯 Что это
 
-Полный цикл анализа: от «грязного» Excel-отчёта до интерактивного дашборда.
+Сквозной аналитический пайплайн для производственных данных упаковочного цеха:
 
-- **Backend (Python + pandas)** — парсит Excel, чистит данные, считает метрики, отдаёт JSON
-- **Frontend (React + Recharts)** — визуализирует: KPI-карточки, графики по сменам и месяцам
+- **Backend (Python + pandas)** — парсинг «грязного» Excel, очистка, расчёт метрик, экспорт в JSON/CSV
+- **Frontend (React + Recharts)** — интерактивный дашборд: KPI-карточки, графики по сменам и месяцам
+- **SQL-слой (PostgreSQL)** — загрузка данных в БД (ELT, flat table), 7 аналитических запросов с CTE и оконными функциями
+- **BI-слой (Power BI + DAX)** — подключение к PostgreSQL, меры DAX, дашборд с инсайтами и срезами
 
-**Публичная версия** работает на **синтетических данных** (2024 год).
-Реальный проект используется в закрытом контуре компании.
+**Публичная версия** работает на **синтетических данных** (2024 год, март–сентябрь, 5 смен, 5 линий, ~1000 строк), структурно идентичных реальному отчёту. Реальный проект используется в закрытом контуре компании.
+
+---
 
 ---
 
@@ -49,6 +52,8 @@ npm run dev
 
 ---
 
+### 4. BI-пайплайн (PostgreSQL + Power BI) — опционально
+
 ## 📊 Что умеет
 
 | Функция | Реализация |
@@ -59,7 +64,42 @@ npm run dev
 | Визуализация | Recharts: bar, stacked bar, line, composed |
 | Фильтр по периоду | пресеты + кастомный диапазон |
 | Экспорт | CSV (для BI) + JSON (для фронта) |
+| Загрузка в БД | pandas to_sql → PostgreSQL (ELT, flat table) |
+| SQL-аналитика | CTE + оконные функции: LAG, SUM OVER, RANK OVER, RANK OVER (PARTITION BY), AVG OVER (PARTITION BY) |
+| BI-визуализация | Power BI: KPI-карточки, line/bar/pie, slicers по смене и месяцу |
+| DAX-меры | SUM, AVERAGE, DIVIDE, CALCULATE, ALL |
 | Адаптив | работает на телефоне |
+
+---
+
+## 🗄 BI Pipeline (SQL + Power BI)
+https://docs/powerbi.png
+
+Источник — PostgreSQL. Синтетика (make_synthetic_df.py, seed=42) загружается через pandas to_sql в одну плоскую таблицу raw_production_data (load_to_db.py).
+
+Почему flat table, а не звезда: отчёт на ~1000 строк — нормализация не даёт выигрыша в производительности и усложняет пайплайн. Все агрегации вынесены в SQL (sql/queries.sql) и DAX-меры.
+
+SQL: 7 запросов с CTE и оконными функциями:
+LAG OVER — MoM-динамика объёма
+SUM OVER (ORDER BY) — накопительный итог
+RANK OVER — рейтинг линий
+SUM OVER () — доля линии в общем объёме
+RANK OVER (PARTITION BY) — топ-3 линии в каждом месяце
+AVG OVER (PARTITION BY) — «плохие» дни (простой выше среднего по линии)
+
+Агрегаты округлены через ::numeric + ROUND(..., 2) — стандартная практика для отчётов, чтобы избежать артефактов IEEE 754 (double precision).
+
+Power BI: подключение через Get Data → PostgreSQL (Import). Меры: Total Volume, Total Downtime, Avg Downtime, Volume per Downtime, Pct Downtime. Визуалы: KPI-карточки, динамика по месяцам, доля простоев, средний простой по сменам, объём по месяцам, slicers по смене и месяцу.
+
+Инсайт: Вторая смена — 43.11% всех простоев при среднем объёме (8.27M кг). Третья — лидер по объёму (11.55M кг) и минимальный простой (240 мин). Контраст ≈4.75× по простою. Динамика: просадки в июне (≈6.2M) и августе (≈6.3M), пик в июле (≈6.6M), восстановление в сентябре.
+
+Единый источник данных: make_synthetic_df.py → data/raw_data.json. Из него:
+load_to_db.py → Postgres → Power BI
+make_demo_data.py → агрегаты → analytics.json → React-фронт
+
+Один датасет — два инструмента. Цифры на React- и Power BI-дашбордах согласованы.
+
+Конфиг: backend/config.py (публичный) + backend/local_config.py (не коммитится, реальный DB_URL).
 
 ---
 
@@ -68,11 +108,17 @@ npm run dev
 **Backend:**
 - Python 3.10+
 - pandas, openpyxl
+- SQLAlchemy, psycopg3
+- PostgreSQL 16+
 
 **Frontend:**
 - React 18 + Vite
 - Recharts
 - TailwindCSS
+
+**BI:**
+- Power BI Desktop
+- DAX
 
 **Инфраструктура:**
 - Git, GitHub Pages
@@ -82,19 +128,33 @@ npm run dev
 ## 🏗 Архитектура
 
 ```
-Excel (.xlsm)
+Excel (.xlsm) — реальные данные (закрытый контур)
     │
-    ▼  backend/loader.py
-DataFrame (очищенный)
+    ▼  backend/loader.py  (ffill для объединённых дат)
+DataFrame (очищенный, ~2242 строки)
     │
-    ▼  backend/analytics.py
-Метрики (объём, простой, по месяцам)
+    ├──► backend/exporters.py ──► analytics.json + *.csv ──► React-дашборд
     │
-    ▼  backend/exporters.py
-analytics.json  +  *.csv
-    │
-    ▼  frontend/useAnalytics.js
-React-дашборд (Recharts)
+    └──► backend/scripts/export_real_to_raw_json.py
+                │
+                ▼
+        data/raw_data.json
+                │
+                ├──► backend/scripts/load_to_db.py
+                │       │
+                │       ▼
+                │   PostgreSQL: raw_production_data (flat table, ELT)
+                │       │
+                │       ▼
+                │   sql/queries.sql (7 запросов, CTE + OVER)
+                │       │
+                │       ▼
+                │   Power BI (Import + DAX)
+                │
+                └──► backend/scripts/make_demo_data.py
+                        │
+                        ▼
+                  analytics.json → React-фронт
 ```
 
 ---
@@ -104,13 +164,17 @@ React-дашборд (Recharts)
 ```
 packaging-analysis/
 ├── backend/                    # Python
-│   ├── config.py               # настройки, пути, колонки
-│   ├── loader.py               # Excel → DataFrame
+│   ├── config.py               # настройки, пути, колонки, DB_URL (публичный)
+│   ├── local_config.py         # локальные переопределения (не коммитится)
+│   ├── loader.py               # Excel → DataFrame (ffill для дат)
 │   ├── analytics.py            # DataFrame → метрики
 │   ├── exporters.py            # метрики → CSV + JSON
 │   ├── main.py                 # оркестрация
 │   └── scripts/
-│       └── make_demo_data.py   # генератор синтетики
+│       ├── make_demo_data.py   # агрегация raw_data.json → analytics.json
+│       ├── make_synthetic_df.py# синтетика → data/raw_data.json
+│       ├── export_real_to_raw_json.py  # реальные → data/raw_data.json
+│       └── load_to_db.py       # raw_data.json → Postgres
 │
 ├── frontend/                   # React
 │   ├── src/
@@ -120,8 +184,15 @@ packaging-analysis/
 │   └── public/data/
 │       └── analytics.json      # синтетические данные
 │
-├── docs/                       # скриншоты
-│   └── dashboard.png
+├── sql/
+│   └── queries.sql             # 7 запросов: CTE, окна, top-N
+│
+├── data/
+│   └── raw_data.json           # сырые строки (синтетика или реальные)
+│
+├── docs/
+│   ├── dashboard.png           # React-дашборд
+│   └── powerbi.png             # Power BI-дашборд
 │
 ├── README.md
 ├── LICENSE
@@ -141,6 +212,7 @@ packaging-analysis/
 - **5 смен** и **5 линий** (не реальные)
 - Объём и простои **выдуманы**
 - В JSON стоит флаг `_demo: true`
+- Синтетика структурно идентична реальному отчёту (те же колонки, типы, гранулярность)
 
 Относительные соотношения (какая смена эффективнее) **сохранены** —
 чтобы дашборд показывал осмысленные тренды.
@@ -150,6 +222,8 @@ packaging-analysis/
 ```bash
 python backend/scripts/make_demo_data.py    # синтетика для публики
 ```
+
+Реальные данные (export_real_to_raw_json.py) в публичный репозиторий не попадают — data/ и analytics.json в .gitignore (или не коммитятся).
 
 ---
 
@@ -161,5 +235,5 @@ MIT — см. [LICENSE](LICENSE)
 
 ## 👤 Автор
 
-**Анатолий Ши**
+**Анатолий Шипилов**
 - GitHub: [@Anatoliy-Shi](https://github.com/Anatoliy-Shi)

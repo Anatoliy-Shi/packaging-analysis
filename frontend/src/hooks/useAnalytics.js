@@ -7,7 +7,7 @@ export function useAnalytics() {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch("/data/analytics.json")
+        fetch(`${import.meta.env.BASE_URL}data/analytics.json`)
             .then((r) => {
                 if (!r.ok) throw new Error(`HTTP ${r.status}`);
                 return r.json();

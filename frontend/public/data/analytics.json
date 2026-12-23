@@ -1,88 +1,88 @@
 {
-  "generated_at": "2026-09-12T18:47:44",
+  "generated_at": "2026-12-23T18:28:20",
   "period": {
     "from": "2024-03-01",
     "to": "2024-09-30",
     "days": 214
   },
   "summary": {
-    "total_kg": 1578600.0,
-    "total_tons": 1578.6,
-    "total_downtime_minutes": 17718.0,
-    "total_downtime_hours": 295.3,
+    "total_kg": 45015100.0,
+    "total_tons": 45015.1,
+    "total_downtime_minutes": 547254.0,
+    "total_downtime_hours": 9120.9,
     "shift_count": 5,
     "line_count": 5,
-    "row_count": 1016
+    "row_count": 1000
   },
   "volume_by_shift": [
     {
       "shift": 1,
-      "tons": 346.1
+      "tons": 9701.8
     },
     {
       "shift": 2,
-      "tons": 241.9
+      "tons": 8272.2
     },
     {
       "shift": 3,
-      "tons": 430.2
+      "tons": 11550.5
     },
     {
       "shift": 4,
-      "tons": 298.6
+      "tons": 9066.6
     },
     {
       "shift": 5,
-      "tons": 261.8
+      "tons": 6424.0
     }
   ],
   "downtime_by_shift": [
     {
       "shift": 1,
-      "hours": 35.1
+      "hours": 1198.5
     },
     {
       "shift": 2,
-      "hours": 129.1
+      "hours": 3932.5
     },
     {
       "shift": 3,
-      "hours": 28.8
+      "hours": 799.0
     },
     {
       "shift": 4,
-      "hours": 42.6
+      "hours": 1347.9
     },
     {
       "shift": 5,
-      "hours": 59.7
+      "hours": 1843.1
     }
   ],
   "combined_by_shift": [
     {
       "shift": 1,
-      "tons": 346.1,
-      "hours": 35.1
+      "tons": 9701.8,
+      "hours": 1198.5
     },
     {
       "shift": 2,
-      "tons": 241.9,
-      "hours": 129.1
+      "tons": 8272.2,
+      "hours": 3932.5
     },
     {
       "shift": 3,
-      "tons": 430.2,
-      "hours": 28.8
+      "tons": 11550.5,
+      "hours": 799.0
     },
     {
       "shift": 4,
-      "tons": 298.6,
-      "hours": 42.6
+      "tons": 9066.6,
+      "hours": 1347.9
     },
     {
       "shift": 5,
-      "tons": 261.8,
-      "hours": 59.7
+      "tons": 6424.0,
+      "hours": 1843.1
     }
   ],
   "by_month": [
@@ -90,50 +90,50 @@
       "year": 2024,
       "month": 3,
       "label": "Мар 2024",
-      "tons": 242.2,
-      "hours": 33.4
+      "tons": 6449.3,
+      "hours": 1350.1
     },
     {
       "year": 2024,
       "month": 4,
       "label": "Апр 2024",
-      "tons": 207.1,
-      "hours": 37.9
+      "tons": 6510.8,
+      "hours": 1233.5
     },
     {
       "year": 2024,
       "month": 5,
       "label": "Май 2024",
-      "tons": 241.5,
-      "hours": 39.2
+      "tons": 6554.9,
+      "hours": 1270.0
     },
     {
       "year": 2024,
       "month": 6,
       "label": "Июн 2024",
-      "tons": 253.4,
-      "hours": 53.8
+      "tons": 6145.5,
+      "hours": 1291.6
     },
     {
       "year": 2024,
       "month": 7,
       "label": "Июл 2024",
-      "tons": 198.3,
-      "hours": 36.5
+      "tons": 6595.1,
+      "hours": 1345.3
     },
     {
       "year": 2024,
       "month": 8,
       "label": "Авг 2024",
-      "tons": 197.7,
-      "hours": 50.0
+      "tons": 6301.4,
+      "hours": 1351.9
     },
     {
       "year": 2024,
       "month": 9,
       "label": "Сен 2024",
-      "tons": 238.4,
-      "hours": 44.5
+      "tons": 6458.0,
+      "hours": 1278.5
     }
   ],
   "by_month_shift": [
@@ -144,28 +144,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 49.2,
-          "hours": 3.1
+          "tons": 1406.7,
+          "hours": 177.9
         },
         {
           "shift": 2,
-          "tons": 33.3,
-          "hours": 14.9
+          "tons": 1194.4,
+          "hours": 581.9
         },
         {
           "shift": 3,
-          "tons": 65.8,
-          "hours": 4.7
+          "tons": 1579.5,
+          "hours": 119.2
         },
         {
           "shift": 4,
-          "tons": 61.2,
-          "hours": 4.5
+          "tons": 1359.0,
+          "hours": 204.5
         },
         {
           "shift": 5,
-          "tons": 32.7,
-          "hours": 6.2
+          "tons": 909.6,
+          "hours": 266.7
         }
       ]
     },
@@ -176,28 +176,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 36.6,
-          "hours": 5.5
+          "tons": 1404.7,
+          "hours": 174.2
         },
         {
           "shift": 2,
-          "tons": 25.8,
-          "hours": 14.6
+          "tons": 1216.5,
+          "hours": 511.1
         },
         {
           "shift": 3,
-          "tons": 62.7,
-          "hours": 4.2
+          "tons": 1643.3,
+          "hours": 106.3
         },
         {
           "shift": 4,
-          "tons": 37.7,
-          "hours": 7.5
+          "tons": 1335.4,
+          "hours": 184.9
         },
         {
           "shift": 5,
-          "tons": 44.3,
-          "hours": 6.1
+          "tons": 910.8,
+          "hours": 257.1
         }
       ]
     },
@@ -208,28 +208,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 54.2,
-          "hours": 6.5
+          "tons": 1388.8,
+          "hours": 157.4
         },
         {
           "shift": 2,
-          "tons": 35.2,
-          "hours": 14.0
+          "tons": 1279.6,
+          "hours": 555.4
         },
         {
           "shift": 3,
-          "tons": 73.5,
-          "hours": 3.3
+          "tons": 1661.3,
+          "hours": 120.3
         },
         {
           "shift": 4,
-          "tons": 33.2,
-          "hours": 4.6
+          "tons": 1283.3,
+          "hours": 185.5
         },
         {
           "shift": 5,
-          "tons": 45.4,
-          "hours": 10.8
+          "tons": 941.9,
+          "hours": 251.3
         }
       ]
     },
@@ -240,28 +240,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 54.2,
-          "hours": 6.6
+          "tons": 1354.7,
+          "hours": 152.8
         },
         {
           "shift": 2,
-          "tons": 41.1,
-          "hours": 24.7
+          "tons": 1082.5,
+          "hours": 566.7
         },
         {
           "shift": 3,
-          "tons": 53.2,
-          "hours": 4.2
+          "tons": 1562.8,
+          "hours": 114.9
         },
         {
           "shift": 4,
-          "tons": 59.0,
-          "hours": 7.7
+          "tons": 1242.0,
+          "hours": 189.7
         },
         {
           "shift": 5,
-          "tons": 45.9,
-          "hours": 10.6
+          "tons": 903.5,
+          "hours": 267.5
         }
       ]
     },
@@ -272,28 +272,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 51.1,
-          "hours": 3.2
+          "tons": 1442.3,
+          "hours": 184.2
         },
         {
           "shift": 2,
-          "tons": 31.8,
-          "hours": 15.8
+          "tons": 1129.2,
+          "hours": 585.2
         },
         {
           "shift": 3,
-          "tons": 42.8,
-          "hours": 2.9
+          "tons": 1683.3,
+          "hours": 105.4
         },
         {
           "shift": 4,
-          "tons": 33.5,
-          "hours": 5.7
+          "tons": 1355.0,
+          "hours": 199.0
         },
         {
           "shift": 5,
-          "tons": 39.1,
-          "hours": 8.9
+          "tons": 985.3,
+          "hours": 271.5
         }
       ]
     },
@@ -304,28 +304,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 41.1,
-          "hours": 4.0
+          "tons": 1348.0,
+          "hours": 181.9
         },
         {
           "shift": 2,
-          "tons": 33.0,
-          "hours": 24.2
+          "tons": 1189.3,
+          "hours": 578.9
         },
         {
           "shift": 3,
-          "tons": 62.7,
-          "hours": 4.4
+          "tons": 1708.3,
+          "hours": 116.8
         },
         {
           "shift": 4,
-          "tons": 36.0,
-          "hours": 8.4
+          "tons": 1202.1,
+          "hours": 197.4
         },
         {
           "shift": 5,
-          "tons": 24.9,
-          "hours": 9.0
+          "tons": 853.7,
+          "hours": 276.9
         }
       ]
     },
@@ -336,28 +336,28 @@
       "shifts": [
         {
           "shift": 1,
-          "tons": 59.7,
-          "hours": 6.2
+          "tons": 1356.5,
+          "hours": 170.2
         },
         {
           "shift": 2,
-          "tons": 41.7,
-          "hours": 20.9
+          "tons": 1180.6,
+          "hours": 553.2
         },
         {
           "shift": 3,
-          "tons": 69.5,
-          "hours": 5.1
+          "tons": 1711.9,
+          "hours": 116.1
         },
         {
           "shift": 4,
-          "tons": 38.0,
-          "hours": 4.2
+          "tons": 1289.9,
+          "hours": 187.0
         },
         {
           "shift": 5,
-          "tons": 29.5,
-          "hours": 8.1
+          "tons": 919.1,
+          "hours": 252.0
         }
       ]
     }

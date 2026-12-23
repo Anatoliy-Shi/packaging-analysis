@@ -4,13 +4,23 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+# --- База данных (BI-слой) ---
+# Дефолт — для локального демо. Реальный пароль — в local_config.py
+DB_URL = "postgresql+psycopg://postgres:postgres@localhost:5432/packaging"
+DB_TABLE = "raw_production_data"
+
+# --- Синтетика для BI-демо ---
+DEMO_YEAR = 2024
+DEMO_MONTHS = [3, 4, 5, 6, 7, 8, 9]
+SHIFT_COUNT = 5
+LINE_COUNT = 5
 
 # --- Пути ---
 BASE_DIR = Path(__file__).parent
 PROJECT_ROOT = BASE_DIR.parent
 FRONTEND_DATA = PROJECT_ROOT / "frontend" / "public" / "data"
 
-INPUT_FILE = BASE_DIR / "12.xlsm"
+INPUT_FILE = BASE_DIR / "13.xlsm"
 SHEET_NAME = "Упаковка СУХОЙ КОРМ"
 
 OUTPUT_DIR = BASE_DIR / "output"

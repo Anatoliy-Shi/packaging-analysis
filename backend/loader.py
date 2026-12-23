@@ -153,6 +153,9 @@ def _clean(df):
     df["Линия"] = df["Линия"].fillna(0).astype(int)
 
     df["Дата"] = pd.to_datetime(df["Дата"], errors="coerce")
+
+    df["Дата"] = df["Дата"].ffill()
+
     df["Год"] = df["Дата"].dt.year
     df["Месяц"] = df["Дата"].dt.month
     MONTHS_RU_SHORT = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн",
